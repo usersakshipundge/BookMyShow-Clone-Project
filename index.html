@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookMyShow — Book Tickets Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════════ NAVBAR ══════════════════ -->
+<header id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <span class="logo-bms">bms</span>
+      <span class="logo-dot">●</span>
+    </div>
+
+    <div class="nav-search-wrap">
+      <div class="nav-search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="globalSearch" type="text" placeholder="Search movies, events, shows…" autocomplete="off" />
+        <button id="searchClearBtn" class="search-clear" aria-label="Clear">✕</button>
+      </div>
+    </div>
+
+    <nav class="nav-links">
+      <button class="nav-btn" id="navMovies">Movies</button>
+      <button class="nav-btn" id="navEvents">Events</button>
+      <button class="nav-btn" id="navPlays">Plays</button>
+    </nav>
+
+    <div class="nav-actions">
+      <span class="nav-city">📍 Mumbai</span>
+      <button class="btn-signin" id="authToggleBtn">Sign In</button>
+      <div class="avatar-wrap hidden" id="userAvatarWrap">
+        <button class="user-avatar" id="userAvatarBtn">
+          <span id="userInitials">?</span>
+        </button>
+        <div class="avatar-dropdown hidden" id="avatarDropdown">
+          <div class="dropdown-name" id="dropdownName">User</div>
+          <hr />
+          <button id="ddMyBookings">My Bookings</button>
+          <button id="ddLogout">Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════ HERO BANNER ══════════════════ -->
+<section id="heroBanner" class="hero-section">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-tag">NOW SHOWING</div>
+    <h1 class="hero-title" id="heroTitle">Kalki 2898 AD</h1>
+    <p class="hero-meta" id="heroMeta">Action • Sci-Fi • 3h 1m • ⭐ 8.4</p>
+    <p class="hero-desc" id="heroDesc">A mythological sci-fi epic set in the distant future, where Lord Kalki descends to vanquish evil.</p>
+    <div class="hero-actions">
+      <button class="btn-book-now" id="heroBtnBook" data-id="m1">Book Tickets</button>
+      <button class="btn-trailer" id="heroBtnTrailer">▶ Trailer</button>
+    </div>
+  </div>
+  <div class="hero-indicators">
+    <span class="dot active" data-idx="0"></span>
+    <span class="dot" data-idx="1"></span>
+    <span class="dot" data-idx="2"></span>
+  </div>
+</section>
+
+<!-- ══════════════════ FILTER BAR ══════════════════ -->
+<section class="filter-bar" id="filterBar">
+  <div class="filter-inner">
+    <div class="filter-group">
+      <label>Genre</label>
+      <select id="filterGenre">
+        <option value="">All Genres</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Language</label>
+      <select id="filterLang">
+        <option value="">All Languages</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Sort By</label>
+      <select id="filterSort">
+        <option value="rating">Top Rated</option>
+        <option value="release_date">Latest Release</option>
+        <option value="title">Title A–Z</option>
+      </select>
+    </div>
+    <button class="btn-reset-filter" id="resetFilters">Reset</button>
+  </div>
+</section>
+
+<!-- ══════════════════ MOVIES GRID ══════════════════ -->
+<main class="main-content">
+  <section id="moviesSection">
+    <div class="section-header">
+      <h2 class="section-title">Recommended Movies</h2>
+      <span id="movieCount" class="movie-count"></span>
+    </div>
+    <div class="movies-grid" id="moviesGrid">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+</main>
+
+<!-- ══════════════════ MOVIE DETAIL MODAL ══════════════════ -->
+<div class="modal-overlay hidden" id="movieDetailOverlay">
+  <div class="modal movie-detail-modal" id="movieDetailModal">
+    <button class="modal-close" id="closeMovieDetail">✕</button>
+    <div class="detail-hero">
+      <img id="detailBanner" src="" alt="" />
+      <div class="detail-gradient"></div>
+      <div class="detail-info">
+        <span id="detailGenres" class="detail-genres"></span>
+        <h2 id="detailTitle" class="detail-title"></h2>
+        <div class="detail-meta-row">
+          <span id="detailRating" class="rating-badge">⭐ 0.0</span>
+          <span id="detailDuration"></span>
+          <span id="detailRelease"></span>
+        </div>
+        <p id="detailDesc" class="detail-desc"></p>
+        <div class="detail-cast">
+          <strong>Cast:</strong> <span id="detailCast"></span>
+        </div>
+        <div class="detail-director">
+          <strong>Director:</strong> <span id="detailDirector"></span>
+        </div>
+        <div class="detail-languages">
+          <strong>Languages:</strong> <span id="detailLanguages"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Show Selection -->
+    <div class="shows-section">
+      <h3 class="shows-heading">Select Show</h3>
+      <div class="shows-list" id="showsList"></div>
+    </div>
+
+    <div class="detail-cta">
+      <button class="btn-book-now full-width" id="detailBookBtn">Book Tickets</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SEAT SELECTION MODAL ══════════════════ -->
+<div class="modal-overlay hidden" id="seatOverlay">
+  <div class="modal seat-modal" id="seatModal">
+    <button class="modal-close" id="closeSeatModal">✕</button>
+    <div class="seat-modal-header">
+      <h2 id="seatMovieTitle">Movie Title</h2>
+      <p id="seatShowInfo" class="seat-show-info"></p>
+    </div>
+
+    <div class="screen-wrap">
+      <div class="screen">SCREEN</div>
+      <div class="screen-glow"></div>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="leg-box available"></span> Available</span>
+      <span class="legend-item"><span class="leg-box booked"></span> Booked</span>
+      <span class="legend-item"><span class="leg-box selected"></span> Selected</span>
+    </div>
+
+    <!-- Category tabs -->
+    <div class="seat-category-tabs" id="categoryTabs">
+      <button class="cat-tab active" data-cat="Platinum">Platinum</button>
+      <button class="cat-tab" data-cat="Gold">Gold</button>
+      <button class="cat-tab" data-cat="Silver">Silver</button>
+    </div>
+    <div class="seat-price-label" id="seatPriceLabel">₹500 per seat</div>
+
+    <div class="seat-grid-wrap">
+      <div class="seat-row-labels" id="seatRowLabels"></div>
+      <div class="seat-grid" id="seatGrid"></div>
+    </div>
+
+    <div class="seat-summary">
+      <div class="summary-selected">
+        Selected: <span id="selectedSeatsDisplay">None</span>
+      </div>
+      <div class="summary-total">
+        Total: <span id="totalPriceDisplay">₹0</span>
+      </div>
+    </div>
+
+    <button class="btn-book-now full-width" id="proceedToPayBtn" disabled>Proceed to Pay</button>
+  </div>
+</div>
+
+<!-- ══════════════════ BOOKING FORM MODAL ══════════════════ -->
+<div class="modal-overlay hidden" id="bookingFormOverlay">
+  <div class="modal booking-modal" id="bookingModal">
+    <button class="modal-close" id="closeBookingModal">✕</button>
+    <h2 class="modal-title">Booking Details</h2>
+
+    <div class="booking-summary-card" id="bookingSummaryCard">
+      <!-- filled by JS -->
+    </div>
+
+    <form id="bookingForm" novalidate>
+      <h3 class="form-section-title">Contact Information</h3>
+
+      <div class="form-group">
+        <label for="bkName">Full Name *</label>
+        <input type="text" id="bkName" name="name" placeholder="Aarav Shah" />
+      </div>
+
+      <div class="form-group">
+        <label for="bkEmail">Email Address *</label>
+        <input type="email" id="bkEmail" name="email" placeholder="aarav@example.com" />
+      </div>
+
+      <div class="form-group">
+        <label for="bkPhone">Mobile Number *</label>
+        <input type="tel" id="bkPhone" name="phone" placeholder="98765 43210" maxlength="10" />
+      </div>
+
+      <h3 class="form-section-title">Payment Method</h3>
+      <div class="payment-methods">
+        <label class="pay-method active"><input type="radio" name="payment" value="upi" checked /> <span>UPI</span></label>
+        <label class="pay-method"><input type="radio" name="payment" value="card" /> <span>Credit / Debit Card</span></label>
+        <label class="pay-method"><input type="radio" name="payment" value="netbanking" /> <span>Net Banking</span></label>
+        <label class="pay-method"><input type="radio" name="payment" value="wallet" /> <span>Wallet</span></label>
+      </div>
+
+      <div class="promo-row">
+        <input type="text" id="promoCode" placeholder="Promo code (try: BMS20)" />
+        <button type="button" id="applyPromo" class="btn-apply">Apply</button>
+      </div>
+      <p id="promoMsg" class="promo-msg"></p>
+
+      <div class="booking-total-row">
+        <span>Sub-total</span><span id="subtotalDisplay">₹0</span>
+      </div>
+      <div class="booking-total-row discount-row hidden" id="discountRow">
+        <span>Discount (20%)</span><span id="discountDisplay">-₹0</span>
+      </div>
+      <div class="booking-total-row final-row">
+        <strong>Total Payable</strong><strong id="finalAmountDisplay">₹0</strong>
+      </div>
+
+      <button type="submit" class="btn-book-now full-width mt-16" id="confirmBookingBtn">
+        Confirm Booking
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════ AUTH MODAL ══════════════════ -->
+<div class="modal-overlay hidden" id="authOverlay">
+  <div class="modal auth-modal" id="authModal">
+    <button class="modal-close" id="closeAuthModal">✕</button>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabLogin">Login</button>
+      <button class="auth-tab" id="tabRegister">Register</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="loginForm" novalidate>
+      <div class="auth-logo">bms<span>●</span></div>
+      <p class="auth-subtitle">Welcome back! Sign in to continue</p>
+
+      <div class="form-group">
+        <label for="loginEmail">Email Address</label>
+        <input type="email" id="loginEmail" name="email" placeholder="you@email.com" />
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="loginPassword" name="password" placeholder="••••••••" />
+          <button type="button" class="toggle-pass" data-target="loginPassword">👁</button>
+        </div>
+      </div>
+      <div id="loginError" class="form-error hidden"></div>
+      <button type="submit" class="btn-book-now full-width">Login</button>
+      <p class="auth-hint">Demo: <code>aarav@example.com</code> / <code>Test@123</code></p>
+    </form>
+
+    <!-- Register Form -->
+    <form id="registerForm" class="hidden" novalidate>
+      <div class="auth-logo">bms<span>●</span></div>
+      <p class="auth-subtitle">Create your account</p>
+
+      <div class="form-group">
+        <label for="regName">Full Name</label>
+        <input type="text" id="regName" name="name" placeholder="Aarav Shah" />
+      </div>
+      <div class="form-group">
+        <label for="regEmail">Email Address</label>
+        <input type="email" id="regEmail" name="email" placeholder="you@email.com" />
+      </div>
+      <div class="form-group">
+        <label for="regPhone">Mobile Number</label>
+        <input type="tel" id="regPhone" name="phone" placeholder="98765 43210" maxlength="10" />
+      </div>
+      <div class="form-group">
+        <label for="regPassword">Password</label>
+        <div class="password-wrap">
+          <input type="password" id="regPassword" name="password" placeholder="Min 8 chars, mixed case + symbol" />
+          <button type="button" class="toggle-pass" data-target="regPassword">👁</button>
+        </div>
+        <div class="password-strength-bar"><div id="strengthFill"></div></div>
+        <span id="strengthLabel" class="strength-label"></span>
+      </div>
+      <div class="form-group">
+        <label for="regConfirm">Confirm Password</label>
+        <input type="password" id="regConfirm" name="confirmPassword" placeholder="Re-enter password" />
+      </div>
+      <div id="registerError" class="form-error hidden"></div>
+      <button type="submit" class="btn-book-now full-width">Create Account</button>
+    </form>
+  </div>
+</div>
+
+<!-- ══════════════════ CONFIRMATION MODAL ══════════════════ -->
+<div class="modal-overlay hidden" id="confirmationOverlay">
+  <div class="modal confirmation-modal" id="confirmationModal">
+    <div class="confirm-icon">🎉</div>
+    <h2 class="confirm-title">Booking Confirmed!</h2>
+    <div class="ticket-card" id="ticketCard">
+      <!-- filled by JS -->
+    </div>
+    <div class="confirm-actions">
+      <button class="btn-book-now" id="downloadTicketBtn">Download Ticket</button>
+      <button class="btn-outline" id="closeConfirmBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ MY BOOKINGS MODAL ══════════════════ -->
+<div class="modal-overlay hidden" id="myBookingsOverlay">
+  <div class="modal bookings-modal" id="myBookingsModal">
+    <button class="modal-close" id="closeMyBookings">✕</button>
+    <h2 class="modal-title">My Bookings</h2>
+    <div id="myBookingsList" class="bookings-list"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ TOAST ══════════════════ -->
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- ══════════════════ FOOTER ══════════════════ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo-bms">bms</span><span class="logo-dot">●</span>
+      <p>India's largest entertainment ticketing platform.</p>
+    </div>
+    <div class="footer-cols">
+      <div><h4>Movies</h4><p>Now Showing</p><p>Coming Soon</p><p>Top Rated</p></div>
+      <div><h4>Events</h4><p>Concerts</p><p>Festivals</p><p>Sports</p></div>
+      <div><h4>Help</h4><p>FAQs</p><p>Contact Us</p><p>Cancellation Policy</p></div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 BookMyShow Clone. Built for educational purposes.</div>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
